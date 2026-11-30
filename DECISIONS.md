@@ -1,3 +1,7 @@
+## 2026-11-30 — Preload personal program choices in the LFMS library
+
+- Cory wants completed workout plans to behave like Beach Cut and November Physique: seed them into Program Library so they arrive with an app update and remain available for one-tap switching. GZCLP · Strength + Visible Muscle therefore ships as an additive seeded program with its calibrated opening loads and full tier instructions. Its optional steady and interval bike days ship as Extra Routines. Existing installs receive all three records without replacing the active program or history; importing a JSON remains available for other private plans but is not required for this one.
+
 ## 2026-11-29 — Private training plans
 
 - Keep personal starting loads and test results on the device. Import a validated, additive file with a stable plan ID and keep prior history and active-plan choice. For these plans only, use same-program working sets, rep caps and repeatable first-set benchmarks. An optional ride records elapsed time through the existing cardio activity.

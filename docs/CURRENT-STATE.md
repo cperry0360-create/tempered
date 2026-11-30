@@ -1,3 +1,7 @@
+## 2026-11-30 — Preloaded GZCLP physique plan, 0.66.105 (211)
+
+- Program Library now includes GZCLP · Strength + Visible Muscle automatically on existing and new installations. Its four scheduled days, calibrated opening loads, full T1/T2/T3 progression instructions, and two optional bike/accessory routines require no file import. The current active plan and all workout history remain unchanged until the user taps Activate.
+
 ## 2026-11-29 — Private training plans, 0.66.104 (210)
 
 - Settings → Program library imports a training plan with starting loads and optional accessory/bike sessions. Switching to it is a separate action. Program workouts use their recorded equipment, rep range and prior sets to prescribe the next session. The bike timer cues work and recovery phases and saves actual minutes.

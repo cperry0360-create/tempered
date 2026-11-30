@@ -1304,6 +1304,338 @@
           ]
         }
       ]
+    },
+    {
+      "id": "gzclp-physique-6-week",
+      "schemaVersion": 1,
+      "name": "GZCLP · Strength + Visible Muscle",
+      "weeks": 6,
+      "loadPolicy": "training-pack",
+      "note": "A six-week, four-workout GZCLP block based on Cody LeFever's published progression. T1 begins at 5×3+, then changes to 6×2+ and 10×1+ after missed base volume. T2 uses 3×10, then 3×8 and 3×6. T3 uses 3×15 with a final plus set and earns load at 15, 15 and 25 clean reps. The final T1 set is capped at five clean reps for solo-rack safety. Opening loads are preloaded calibration floors; edit any load after warm-ups in Week 1 and let the logged work drive the next prescription.",
+      "days": [
+        {
+          "id": "monday",
+          "weekday": "Monday",
+          "name": "A1 · Front Squat + Incline Volume",
+          "focus": "Heavy front squat, moderate-rep incline pressing, then back and delt/triceps work. Use rack safeties for both barbell lifts and leave 1–2 clean reps in reserve.",
+          "exercises": [
+            {
+              "exerciseId": "front_squat",
+              "name": "T1 Front Squat",
+              "sets": 5,
+              "repMin": 3,
+              "repMax": 5,
+              "weight": 100,
+              "loadStep": 5,
+              "restSec": [180, 240],
+              "method": "Barbell",
+              "tier": "t1",
+              "plusCap": 5,
+              "schemeLabel": "T1 · 5×3, final set 3–5",
+              "cue": "Set the J-hooks just below shoulder height and safeties just below your bottom position. Brace before unracking, keep the whole foot planted and elbows high, sit between the hips, and drive the floor away. End the plus set when elbow position, depth, or bar speed clearly changes; do not grind alone."
+            },
+            {
+              "exerciseId": "incline_bench_bb",
+              "name": "T2 Incline Barbell Press",
+              "sets": 3,
+              "repMin": 10,
+              "repMax": 10,
+              "weight": 120,
+              "loadStep": 5,
+              "resetStep": 15,
+              "restSec": [150, 180],
+              "method": "Barbell",
+              "tier": "t2",
+              "schemeLabel": "T2 · 3×10",
+              "cue": "Use a low incline, roughly 20–30 degrees. Put rack safeties just below the bar's chest position, pull shoulder blades back and down, touch the upper chest under control, and press slightly back toward the shoulders. Stop for sharp pain or a changed bar path; no unspotted grinders."
+            },
+            {
+              "exerciseId": "lat_pulldown",
+              "name": "T3 Wide-Grip Lat Pulldown",
+              "sets": 3,
+              "repMin": 15,
+              "repMax": 25,
+              "weight": 95,
+              "loadStep": 5,
+              "restSec": [75, 90],
+              "method": "Cable",
+              "tier": "t3",
+              "schemeLabel": "T3 · 3×15, final set 15–25",
+              "cue": "Lock the thighs in, keep ribs stacked, and use only a small fixed lean. Drive elbows down toward the pockets until the bar reaches the upper chest, pause without shrugging, and control the return. End the plus set when torso swing or an incomplete finish appears—the 110-pound test showed that boundary on rep 12."
+            },
+            {
+              "exerciseId": "lateral_raise",
+              "name": "Cable Lateral Raise",
+              "sets": 2,
+              "repMin": 12,
+              "repMax": 18,
+              "weight": 17.5,
+              "loadStep": 5,
+              "restSec": [60, 75],
+              "method": "Cable",
+              "tier": "accessory",
+              "schemeLabel": "Accessory · 2×12–18",
+              "perSide": true,
+              "cue": "Use one handle at a time. Keep a soft elbow, lead with the elbow in the shoulder blade's natural plane, and stop around shoulder height without shrugging. Add reps before load; both sides must reach 18 clean reps before moving the pin."
+            },
+            {
+              "exerciseId": "tricep_push",
+              "name": "Cable Triceps Pressdown",
+              "sets": 2,
+              "repMin": 10,
+              "repMax": 15,
+              "weight": 37.5,
+              "loadStep": 5,
+              "restSec": [60, 75],
+              "method": "Cable",
+              "tier": "accessory",
+              "schemeLabel": "Accessory · 2×10–15",
+              "cue": "Stand tall with ribs down and elbows pinned beside the torso. Extend fully without rolling the shoulders forward, then return until the forearms pass parallel while the upper arms stay still. Add reps before adding a pin."
+            }
+          ]
+        },
+        {
+          "id": "tuesday",
+          "weekday": "Tuesday",
+          "name": "B1 · Overhead Press + RDL Volume",
+          "focus": "Calibrate the estimated standing press safely in the rack, build hinge volume, then finish the back, hamstrings, and chest without pushing any set to failure.",
+          "exercises": [
+            {
+              "exerciseId": "ohp_db",
+              "name": "T1 Standing Barbell Overhead Press",
+              "sets": 5,
+              "repMin": 3,
+              "repMax": 5,
+              "weight": 55,
+              "loadStep": 5,
+              "restSec": [180, 240],
+              "method": "Barbell",
+              "tier": "t1",
+              "plusCap": 5,
+              "schemeLabel": "T1 · 5×3, final set 3–5",
+              "cue": "This 55-pound opening is estimated, so calibrate it after warm-ups. Press inside the rack with safeties just below the start position. Squeeze glutes, keep ribs down, start at the upper chest, move the head back just enough for a vertical bar path, then finish with the head through. Stop before leaning back or grinding."
+            },
+            {
+              "exerciseId": "rdl",
+              "name": "T2 Romanian Deadlift",
+              "sets": 3,
+              "repMin": 10,
+              "repMax": 10,
+              "weight": 120,
+              "loadStep": 5,
+              "resetStep": 15,
+              "restSec": [150, 180],
+              "method": "Barbell",
+              "tier": "t2",
+              "schemeLabel": "T2 · 3×10",
+              "cue": "Start tall with a soft, nearly fixed knee bend. Brace, push the hips back, and keep the bar against the legs. Descend only until the hamstrings limit the hinge while the spine stays neutral, then drive the hips forward without leaning back. The target is hamstring tension, not reaching the floor."
+            },
+            {
+              "exerciseId": "seated_row_close",
+              "name": "T3 Close-Grip Seated Row",
+              "sets": 3,
+              "repMin": 15,
+              "repMax": 25,
+              "weight": 120,
+              "loadStep": 5,
+              "restSec": [75, 90],
+              "method": "Cable",
+              "tier": "t3",
+              "schemeLabel": "T3 · 3×15, final set 15–25",
+              "cue": "Sit tall with ribs stacked and only a small fixed torso angle. Pull elbows toward the hips, bring the handle to the lower ribs, pause, and reach forward under control without rounding or rocking. End the plus set when the torso begins supplying the rep."
+            },
+            {
+              "exerciseId": "slider_leg_curl",
+              "name": "Sliding Leg Curl",
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 15,
+              "weight": 0,
+              "loadStep": 0,
+              "restSec": [75, 90],
+              "method": "Bodyweight",
+              "tier": "accessory",
+              "schemeLabel": "Accessory · 2×8–15",
+              "cue": "Bridge the hips, keep ribs down, and slowly slide the heels away without letting the hips collapse. Curl the heels back while squeezing glutes. Shorten the range before losing hip position; progress to 15 clean reps before making the lever harder."
+            },
+            {
+              "exerciseId": "cable_fly",
+              "name": "Cable Fly",
+              "sets": 2,
+              "repMin": 10,
+              "repMax": 15,
+              "weight": 65,
+              "loadStep": 5,
+              "restSec": [60, 75],
+              "method": "Cable",
+              "tier": "accessory",
+              "schemeLabel": "Accessory · 2×10–15",
+              "cue": "The 65-pound entry is combined load: 32.5 per FTX handle. Use a staggered stance, a soft fixed elbow, and bring the upper arms across the chest without letting the shoulders roll forward. Limit the rear stretch to a pain-free position and add reps before load."
+            }
+          ]
+        },
+        {
+          "id": "thursday",
+          "weekday": "Thursday",
+          "name": "A2 · Incline Strength + Front Squat Volume",
+          "focus": "Heavy incline barbell pressing with rack safeties, front-squat volume, then repeatable back, delt, and forearm work.",
+          "exercises": [
+            {
+              "exerciseId": "incline_bench_bb",
+              "name": "T1 Incline Barbell Press",
+              "sets": 5,
+              "repMin": 3,
+              "repMax": 5,
+              "weight": 135,
+              "loadStep": 5,
+              "restSec": [180, 240],
+              "method": "Barbell",
+              "tier": "t1",
+              "plusCap": 5,
+              "schemeLabel": "T1 · 5×3, final set 3–5",
+              "cue": "Use the same low incline each week and set safeties just below the chest position. Pull shoulder blades back and down, keep feet planted, touch the upper chest under control, and press slightly back. The 135-pound start is derived from your 145-pound higher-rep work; stop the plus set before bar speed or shoulder position breaks."
+            },
+            {
+              "exerciseId": "front_squat",
+              "name": "T2 Front Squat",
+              "sets": 3,
+              "repMin": 10,
+              "repMax": 10,
+              "weight": 80,
+              "loadStep": 5,
+              "resetStep": 15,
+              "restSec": [150, 180],
+              "method": "Barbell",
+              "tier": "t2",
+              "schemeLabel": "T2 · 3×10",
+              "cue": "Use the rack and safeties. Brace before every rep, keep elbows high and the whole foot planted, and use the deepest repeatable range that does not change foot pressure or torso position. Take full rest; this is volume work, not conditioning."
+            },
+            {
+              "exerciseId": "lat_pulldown",
+              "name": "T3 Wide-Grip Lat Pulldown",
+              "sets": 3,
+              "repMin": 15,
+              "repMax": 25,
+              "weight": 95,
+              "loadStep": 5,
+              "restSec": [75, 90],
+              "method": "Cable",
+              "tier": "t3",
+              "schemeLabel": "T3 · 3×15, final set 15–25",
+              "cue": "Lock the thighs in, keep ribs stacked, and use only a small fixed lean. Drive elbows down toward the pockets until the bar reaches the upper chest, pause without shrugging, and control the return. End the plus set as soon as torso swing or a shortened finish appears."
+            },
+            {
+              "exerciseId": "lateral_raise",
+              "name": "Cable Lateral Raise",
+              "sets": 2,
+              "repMin": 12,
+              "repMax": 18,
+              "weight": 17.5,
+              "loadStep": 5,
+              "restSec": [60, 75],
+              "method": "Cable",
+              "tier": "accessory",
+              "schemeLabel": "Accessory · 2×12–18",
+              "perSide": true,
+              "cue": "Use one handle at a time. Keep a soft elbow, lead with the elbow in the shoulder blade's natural plane, and stop around shoulder height without shrugging. Add reps before load; both sides must reach 18 clean reps before moving the pin."
+            },
+            {
+              "exerciseId": "reverse_curl",
+              "name": "Cable Reverse Curl",
+              "sets": 2,
+              "repMin": 10,
+              "repMax": 15,
+              "weight": 42.5,
+              "loadStep": 5,
+              "restSec": [60, 75],
+              "method": "Cable",
+              "tier": "accessory",
+              "schemeLabel": "Accessory · 2×10–15",
+              "cue": "Use an overhand grip with wrists neutral and elbows fixed beside the torso. Curl without rocking or letting the wrists fold, lower for control, and stop before the shoulders take over. Add load only when both sets reach 15."
+            }
+          ]
+        },
+        {
+          "id": "saturday",
+          "weekday": "Saturday",
+          "name": "B2 · RDL Strength + Press Volume",
+          "focus": "Heavy but non-grinding hinge work, moderate-rep overhead pressing in the rack, then back, hamstrings, and quad accessories.",
+          "exercises": [
+            {
+              "exerciseId": "rdl",
+              "name": "T1 Romanian Deadlift",
+              "sets": 5,
+              "repMin": 3,
+              "repMax": 5,
+              "weight": 135,
+              "loadStep": 5,
+              "restSec": [180, 240],
+              "method": "Barbell",
+              "tier": "t1",
+              "plusCap": 5,
+              "schemeLabel": "T1 · 5×3, final set 3–5",
+              "cue": "Brace hard, keep a soft fixed knee bend, push the hips back, and keep the bar touching the legs. Stop the descent when hamstring tension would otherwise pull the spine out of neutral. Drive the hips forward and finish tall; end the plus set before grip, back position, or bar speed deteriorates."
+            },
+            {
+              "exerciseId": "ohp_db",
+              "name": "T2 Standing Barbell Overhead Press",
+              "sets": 3,
+              "repMin": 10,
+              "repMax": 10,
+              "weight": 45,
+              "loadStep": 5,
+              "resetStep": 15,
+              "restSec": [150, 180],
+              "method": "Barbell",
+              "tier": "t2",
+              "schemeLabel": "T2 · 3×10",
+              "cue": "This 45-pound opening is estimated. Press inside the rack with safeties, squeeze glutes, keep ribs down, and use a vertical bar path from upper chest to overhead. If 10s require back lean or a grind, edit the load during Week 1 rather than forcing the estimate."
+            },
+            {
+              "exerciseId": "seated_row_close",
+              "name": "T3 Close-Grip Seated Row",
+              "sets": 3,
+              "repMin": 15,
+              "repMax": 25,
+              "weight": 120,
+              "loadStep": 5,
+              "restSec": [75, 90],
+              "method": "Cable",
+              "tier": "t3",
+              "schemeLabel": "T3 · 3×15, final set 15–25",
+              "cue": "Sit tall with ribs stacked and only a small fixed torso angle. Pull elbows toward the hips, bring the handle to the lower ribs, pause, and reach forward under control without rounding or rocking. End the plus set when the torso begins supplying the rep."
+            },
+            {
+              "exerciseId": "slider_leg_curl",
+              "name": "Sliding Leg Curl",
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 15,
+              "weight": 0,
+              "loadStep": 0,
+              "restSec": [75, 90],
+              "method": "Bodyweight",
+              "tier": "accessory",
+              "schemeLabel": "Accessory · 2×8–15",
+              "cue": "Bridge the hips, keep ribs down, and slowly slide the heels away without letting the hips collapse. Curl the heels back while squeezing glutes. Shorten the range before losing hip position; progress to 15 clean reps before making the lever harder."
+            },
+            {
+              "exerciseId": "lever_squat",
+              "name": "Lever Squat",
+              "sets": 2,
+              "repMin": 10,
+              "repMax": 15,
+              "weight": 90,
+              "loadStep": 10,
+              "restSec": [90, 120],
+              "method": "Machine",
+              "tier": "accessory",
+              "schemeLabel": "Accessory · 2×10–15",
+              "cue": "Log total plates on the machine, not per side. Keep the whole foot planted, brace into the pad, descend to a repeatable pain-free depth, and drive through mid-foot without bouncing. Add 10 pounds only after both sets reach 15 clean reps."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

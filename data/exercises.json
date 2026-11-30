@@ -285,6 +285,88 @@
           "rest": 60
         }
       ]
+    },
+    {
+      "id": "gzclp-physique-6-week--recovery-steady-bike",
+      "name": "Optional · Upper-Back Care + Steady Bike",
+      "plan": "GZCLP · Strength + Visible Muscle",
+      "note": "Low-cost accessory work followed by the built-in 14-minute steady bike. Keep this restorative; skip it when recovery or the shoulder says no.",
+      "bike": "steady",
+      "exercises": [
+        {
+          "id": "face_pull",
+          "name": "Face Pull",
+          "sets": 2,
+          "reps": 12,
+          "repMin": 12,
+          "repMax": 15,
+          "weight": 27.5,
+          "loadStep": 5,
+          "rest": 60,
+          "restSec": [60, 75],
+          "method": "Cable",
+          "tier": "accessory",
+          "schemeLabel": "Easy accessory · 2×12–15",
+          "cue": "Set the cable around eye height, pull the rope toward the eyebrows while separating the ends, and finish with upper arms in line with the shoulders. Keep ribs down and use a load that never turns into a row."
+        },
+        {
+          "id": "crunch",
+          "name": "Controlled Crunch",
+          "sets": 2,
+          "reps": 12,
+          "repMin": 12,
+          "repMax": 15,
+          "weight": 0,
+          "loadStep": 0,
+          "rest": 45,
+          "restSec": [45, 60],
+          "method": "Bodyweight",
+          "tier": "accessory",
+          "schemeLabel": "Easy accessory · 2×12–15",
+          "cue": "Exhale, bring ribs toward the pelvis, pause, and lower slowly. Keep the range small enough that the lower back does not arch or the neck lead the movement."
+        }
+      ]
+    },
+    {
+      "id": "gzclp-physique-6-week--core-interval-bike",
+      "name": "Optional · Core + Bike Intervals",
+      "plan": "GZCLP · Strength + Visible Muscle",
+      "note": "A short optional conditioning day with the built-in 18-minute interval timer. Do not chase a score: the hard intervals should be controlled and repeatable, and this session is the first thing to drop if Saturday or Monday lifting quality suffers.",
+      "bike": "intervals",
+      "exercises": [
+        {
+          "id": "face_pull",
+          "name": "Easy Face Pull",
+          "sets": 2,
+          "reps": 12,
+          "repMin": 12,
+          "repMax": 15,
+          "weight": 27.5,
+          "loadStep": 5,
+          "rest": 60,
+          "restSec": [60, 75],
+          "method": "Cable",
+          "tier": "accessory",
+          "schemeLabel": "Easy accessory · 2×12–15",
+          "cue": "Pull toward the eyebrows and separate the rope without shrugging or arching. This is easy shoulder-blade work, not a load-progression priority."
+        },
+        {
+          "id": "crunch",
+          "name": "Controlled Crunch",
+          "sets": 2,
+          "reps": 12,
+          "repMin": 12,
+          "repMax": 15,
+          "weight": 0,
+          "loadStep": 0,
+          "rest": 45,
+          "restSec": [45, 60],
+          "method": "Bodyweight",
+          "tier": "accessory",
+          "schemeLabel": "Easy accessory · 2×12–15",
+          "cue": "Exhale, bring ribs toward the pelvis, pause, and lower slowly. Keep the range small enough that the lower back does not arch or the neck lead the movement."
+        }
+      ]
     }
   ],
   "exercises": [

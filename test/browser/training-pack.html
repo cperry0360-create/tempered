@@ -93,6 +93,24 @@ try {
   })
   const previous = (await workout.activeProgram()).program.id
   await app.show('settings')
+  const seeded = q('[data-library-program="gzclp-physique-6-week"]')
+  check('GZCLP is preloaded in Program Library without a file import', Boolean(seeded))
+  seeded?.querySelector('button')?.click()
+  await waitFor(async () => (await workout.activeProgram()).program.id === 'gzclp-physique-6-week')
+  const seededActive = await workout.activeProgram()
+  const monday = seededActive.program.days.find(day => day.id === 'monday')
+  check('Preloaded GZCLP retains all four days and calibrated opening loads',
+    seededActive.program.days.length === 4
+      && monday.exercises.find(slot => slot.exerciseId === 'front_squat')?.weight === 100
+      && monday.exercises.find(slot => slot.exerciseId === 'incline_bench_bb')?.weight === 120)
+  const routines = await storage.getAll('routines')
+  check('Both optional bike sessions are preloaded outside the weekly target',
+    routines.some(routine => routine.id === 'gzclp-physique-6-week--recovery-steady-bike' && routine.bike === 'steady')
+      && routines.some(routine => routine.id === 'gzclp-physique-6-week--core-interval-bike' && routine.bike === 'intervals'))
+  await app.show('settings')
+  q(`[data-library-program="${previous}"] button`)?.click()
+  await waitFor(async () => (await workout.activeProgram()).program.id === previous)
+
   const input = q('[data-action="import-training-plan"]')
   const transfer = new DataTransfer()
   transfer.items.add(new File([JSON.stringify(pack)], 'browser-check.json', { type: 'application/json' }))

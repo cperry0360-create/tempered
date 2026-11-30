@@ -55,9 +55,10 @@
       await settle()
       check('back from builder restores working Settings navigation',
         Boolean(q('#app > .app__body > .screen--settings')))
-      check('saved Beach Cut and original Sprint appear in Program Library',
+      check('built-in plans, including GZCLP, appear in Program Library without importing',
         Boolean(q('[data-section="program-library"] [data-library-program="beach-cut-2026"]'))
-        && Boolean(q('[data-section="program-library"] [data-library-program="november-physique"]')))
+        && Boolean(q('[data-section="program-library"] [data-library-program="november-physique"]'))
+        && Boolean(q('[data-section="program-library"] [data-library-program="gzclp-physique-6-week"]')))
       await tempered.app.show('train')
       await settle()
       const libraryButton = q('[data-action="open-program-library"]')

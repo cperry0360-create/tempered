@@ -100,3 +100,27 @@ test('an incomplete exposure repeats the same phase instead of counting as a mis
   assert.equal(t1.sets[0].weight, 110)
   assert.match(t1.reason, /incomplete/i)
 })
+
+test('first-session ascending calibration selects conservative fixed working loads', () => {
+  const ordinary = prescribeGzcl({ tier:'t1', weight:100, loadStep:5, plusCap:5 }, [
+    performance(105,[3,3,3,3,3]),
+  ])
+  const calibratedT1 = prescribeGzcl({ tier:'t1', weight:100, loadStep:5, plusCap:5 }, [{ sets:[
+    {weight:105,reps:3},{weight:115,reps:3},{weight:120,reps:3},{weight:125,reps:3},{weight:130,reps:3},
+  ] }])
+  const calibratedT2 = prescribeGzcl({ tier:'t2', weight:120, loadStep:5, resetStep:15 }, [{ sets:[
+    {weight:105,reps:10},{weight:110,reps:10},{weight:115,reps:10},
+  ] }])
+  const calibratedT3 = prescribeGzcl({ tier:'t3', weight:95, loadStep:5 }, [{ sets:[
+    {weight:90,reps:15},{weight:95,reps:15},{weight:100,reps:12},
+  ] }])
+
+  assert.equal(ordinary.sets[0].weight,110, 'a fixed successful exposure still advances normally')
+  assert.equal(calibratedT1.sets[0].weight,120)
+  assert.equal(calibratedT2.sets[0].weight,110)
+  assert.equal(calibratedT3.sets[0].weight,90)
+  for (const result of [calibratedT1,calibratedT2,calibratedT3]) {
+    assert.match(result.reason,/ascending calibration/i)
+    assert.equal(new Set(result.sets.map(set => set.weight)).size,1)
+  }
+})

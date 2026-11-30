@@ -21,7 +21,8 @@ import { timeUnderLoad } from '../domain/duration.js'
 import { customExercise } from '../domain/custom-exercise.js'
 import { methodForExercise, methodForSet, methodsForExercise, setUsesMethod } from '../domain/exercise-method.js'
 import { estimateOneRepMax } from '../domain/e1rm.js'
-import { slotPrescription } from '../domain/program-schema.js'
+import { createProgramRevision, revisionIdFor, slotPrescription, validateProgram } from '../domain/program-schema.js'
+import { buildTemplateUpdatePreview } from '../domain/template-update.js'
 import { trainingPackHistory, trainingPackPrescription } from './training-pack.js'
 import { normalizeAwayPeriods, trainingRhythm as deriveTrainingRhythm } from './training-rhythm.js'
 
@@ -258,6 +259,56 @@ export function createWorkoutService({ storage, clock, balance }) {
         revisionId: selected.currentRevisionId,
       })
       return selected
+    })
+  }
+
+  /** Build a non-persisting completion-screen proposal for a changed program day. */
+  async function templateUpdatePreview(session, templatePlan) {
+    if (!session?.programId || !session?.programDayId || session.slotMode || !Array.isArray(templatePlan)) return null
+    const program = await storage.get('programs', session.programId)
+    return buildTemplateUpdatePreview(program, session.programDayId, templatePlan)
+  }
+
+  /**
+   * Accept one reviewed template proposal. The active program keeps its id and
+   * start date, so its logged GZCL history and current week remain intact.
+   */
+  async function applyTemplateUpdate(proposal) {
+    if (!proposal?.programId || !proposal?.programDayId || !Array.isArray(proposal.nextSlots)) {
+      throw new Error('This template update is unavailable.')
+    }
+    return storage.updateAtomically(['programs','programRevisions','programState'], async (tx) => {
+      const current = await tx.get('programs', proposal.programId)
+      if (!current) throw new Error('The saved program is no longer available.')
+      if (proposal.baseRevisionId && current.currentRevisionId !== proposal.baseRevisionId) {
+        throw new Error('This template changed after the workout. Review the current program before updating it.')
+      }
+      const dayIndex = current.days?.findIndex((day) => day.id === proposal.programDayId) ?? -1
+      if (dayIndex < 0) throw new Error('The saved workout day is no longer available.')
+      const days = current.days.map((day, index) => index === dayIndex
+        ? { ...day, exercises: structuredClone(proposal.nextSlots) }
+        : day)
+      const revisionNumber = Math.max(1, Number(current.revisionNumber) || 1) + 1
+      const next = {
+        ...current,
+        days,
+        source: 'user',
+        templateId: current.templateId ?? current.id,
+        updatedAt: clock.nowIso(),
+        revisionNumber,
+        currentRevisionId: revisionIdFor(current.id,revisionNumber),
+      }
+      const validation = validateProgram(next)
+      if (!validation.ok) throw new Error(validation.errors[0] ?? 'The updated template is invalid.')
+      await tx.put('programs',next)
+      await tx.put('programRevisions',createProgramRevision(next, {
+        id:next.currentRevisionId, version:revisionNumber, createdAt:next.updatedAt,
+      }))
+      const state = await tx.get('programState',current.id)
+      if (state) await tx.put('programState',{ ...state, revisionId:next.currentRevisionId })
+      return { programId:next.id, programName:next.name,
+        dayName:next.days[dayIndex].name ?? next.days[dayIndex].id,
+        revisionId:next.currentRevisionId }
     })
   }
 
@@ -585,7 +636,7 @@ export function createWorkoutService({ storage, clock, balance }) {
    * nothing was earned, so the caller closes the session silently.
    *
    * @param {object} session
-   * @param {{durationMinutes?: number, isFirstOfDay?: boolean, onlySets?: any[]}} [options]
+   * @param {{durationMinutes?: number, isFirstOfDay?: boolean, onlySets?: any[], templatePlan?: any[]}} [options]
    * @returns {Promise<object|null>}
    */
   async function finishSession(session, options = {}) {
@@ -610,6 +661,7 @@ export function createWorkoutService({ storage, clock, balance }) {
       return null
     }
 
+    const templateUpdate = await templateUpdatePreview(session, options.templatePlan)
     const exercises = await exerciseMap()
     const records = await recordMap()
     const scoringRecords = new Map(records)
@@ -754,6 +806,7 @@ export function createWorkoutService({ storage, clock, balance }) {
       xpByAttribute: totalsByAttribute(awards),
       xpBySource: totalsBySource(awards),
       records: detected,
+      ...(templateUpdate ? { templateUpdate } : {}),
       levelledUp: ATTRIBUTE_IDS
         .filter((id) => after[id].level > before[id])
         .map((id) => ({ attribute: id, level: after[id].level, tier: tierName(id, after[id].level) })),
@@ -946,6 +999,7 @@ export function createWorkoutService({ storage, clock, balance }) {
       return exercise
     },
     activeProgram, activateStoredProgram, prepareSlot, exerciseHistory, programGuide, exerciseFrequencyTargets, setExerciseFrequencyTarget,
+    templateUpdatePreview, applyTemplateUpdate,
     awayPeriods, addAwayPeriod, removeAwayPeriod,
     todayTasks, weekStatus, completeSlot, currentWeekLogs, openDaySession, xpToday, dayTrainingStats, trainingRhythm,
     startSession, logSet, setsFor, finishSession, abortSession, adjustSessionDuration, editLoggedSet, settleOpenSessions,

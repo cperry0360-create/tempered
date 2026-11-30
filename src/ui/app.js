@@ -128,6 +128,7 @@ export function createApp({ mount, workout, daily, planner, maintenance, storage
 
   const summary = createSummaryScreen({
     onDone: async () => { await show(returnTab) },
+    onUpdateTemplate: (proposal) => workout.applyTemplateUpdate(proposal),
     onEditWorkout: async (sessionId) => {
       await show('history')
       if (active === 'history') history.openWorkout(sessionId)

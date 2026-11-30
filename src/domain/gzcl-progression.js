@@ -38,6 +38,20 @@ function roundedDown(value, step) {
   return Math.floor((value + 1e-9) / step) * step
 }
 
+/**
+ * The first exposure may deliberately pyramid while the lifter finds a real
+ * working load. Pick the lower median of the sets that met the base rep target:
+ * it is anchored in completed work without pretending the top test set could
+ * already be repeated for every prescribed set.
+ */
+function calibrationWeight(sets, reps, step) {
+  const loaded = sets.filter(set => finite(set?.weight) && set.weight > 0)
+  if (loaded.length < 2 || new Set(loaded.map(set => set.weight)).size < 2) return null
+  const successful = loaded.filter(set => set.reps >= reps).map(set => set.weight).sort((a,b) => a-b)
+  if (successful.length < 2) return null
+  return roundedDown(successful[Math.floor((successful.length - 1) / 2)],step)
+}
+
 function proposalSets(count, weight, reps, perSide) {
   return Array.from({ length:count }, () => ({ weight, reps, perSide:perSide === true }))
 }
@@ -51,7 +65,7 @@ function t1Prescription(slot, performances) {
   let event = 'opening'
   let isIncrease = false
 
-  for (const performance of performances) {
+  for (const [performanceIndex,performance] of performances.entries()) {
     const sets = workSets(performance)
     if (awaitingFiveRm) {
       const cleanFive = sets
@@ -70,6 +84,14 @@ function t1Prescription(slot, performances) {
     }
 
     const phase = T1[stage]
+    const calibrated = performanceIndex === 0 && stage === 0
+      ? calibrationWeight(sets,phase.reps,step) : null
+    if (finite(calibrated)) {
+      weight = calibrated
+      event = 'calibration'
+      isIncrease = false
+      continue
+    }
     const observed = observedWeight(sets,weight)
     const result = completeAtFixedLoad(sets,phase.sets,phase.reps,observed)
     if (!result.complete) {
@@ -113,6 +135,7 @@ function t1Prescription(slot, performances) {
     advance:`Base volume was completed, so add ${step} lb to ${weight} lb. ${action}`,
     'phase-change':`Base volume was missed, so keep ${weight} lb and move to ${phase.sets}×${phase.reps}+. ${action}`,
     incomplete:`The prior exposure was incomplete, so repeat ${schemeLabel.replace('T1 · ','')} at ${weight} lb. ${action}`,
+    calibration:`Week 1 ascending calibration found a repeatable ${weight} lb starting load. ${action}`,
     'reset-complete':`The clean 5RM was recorded. Restart 5×3 at 85% rounded down to ${weight} lb. ${action}`,
     'reset-incomplete':`No clean 5RM was recorded. Repeat the reset test after you are recovered; enter the final successful 5-rep load.`,
   }
@@ -130,8 +153,18 @@ function t2Prescription(slot, performances) {
   let event = 'opening'
   let isIncrease = false
 
-  for (const performance of performances) {
+  for (const [performanceIndex,performance] of performances.entries()) {
     const sets = workSets(performance)
+    const calibrated = performanceIndex === 0 && stage === 0
+      ? calibrationWeight(sets,T2[stage],step) : null
+    if (finite(calibrated)) {
+      cycleOpening = calibrated
+      cycleHasExposure = true
+      weight = calibrated
+      event = 'calibration'
+      isIncrease = false
+      continue
+    }
     const observed = observedWeight(sets,weight)
     if (!cycleHasExposure && stage === 0 && finite(observed)) {
       cycleOpening = observed
@@ -171,6 +204,7 @@ function t2Prescription(slot, performances) {
     advance:`All 3 sets were completed, so add ${step} lb to ${weight} lb and repeat ${schemeLabel.replace('T2 · ','')}. ${action}`,
     'phase-change':`The prior base volume was missed. Keep ${weight} lb and use ${schemeLabel.replace('T2 · ','')}. ${action}`,
     incomplete:`The prior exposure was incomplete, so repeat ${schemeLabel.replace('T2 · ','')} at ${weight} lb. ${action}`,
+    calibration:`Week 1 ascending calibration found a repeatable ${weight} lb starting load. ${action}`,
     reset:`The 3×6 base was missed. Begin a new cycle at ${weight} lb with 3×10, ${resetStep} lb above the prior cycle's opening load. ${action}`,
   }
   return { sets:proposalSets(3,weight,reps,slot.perSide), schemeLabel,
@@ -183,8 +217,15 @@ function t3Prescription(slot, performances) {
   let event = 'opening'
   let isIncrease = false
 
-  for (const performance of performances) {
+  for (const [performanceIndex,performance] of performances.entries()) {
     const sets = workSets(performance)
+    const calibrated = performanceIndex === 0 ? calibrationWeight(sets,15,step) : null
+    if (finite(calibrated)) {
+      weight = calibrated
+      event = 'calibration'
+      isIncrease = false
+      continue
+    }
     const observed = observedWeight(sets,weight)
     if (sets.length < 3 || !finite(observed)
       || !sets.slice(0,3).every(set => finite(set.weight) && Math.abs(set.weight - observed) < 0.01)) {
@@ -211,6 +252,7 @@ function t3Prescription(slot, performances) {
     advance:`The final set reached 25 after two sets of 15, so add ${step} lb to ${weight} lb. ${action}`,
     hold:`Keep ${weight} lb until the first two sets reach 15 and the final set reaches 25. ${action}`,
     incomplete:`The prior exposure was incomplete, so repeat ${weight} lb. ${action}`,
+    calibration:`Week 1 ascending calibration found a repeatable ${weight} lb starting load. ${action}`,
   }
   return { sets:proposalSets(3,weight,15,slot.perSide), schemeLabel,
     reason:reasons[event] ?? reasons.opening, isIncrease, deload:false }

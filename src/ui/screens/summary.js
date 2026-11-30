@@ -32,8 +32,17 @@ function metric(value, label) {
   ])
 }
 
+function templateChangeText(change) {
+  if (change.type === 'added') return `Added ${change.name}${change.sets ? ` · ${change.sets} sets` : ''}`
+  if (change.type === 'removed') return `Removed ${change.name}`
+  if (change.type === 'replaced') return `Replaced ${change.from} with ${change.to}`
+  if (change.type === 'method') return `${change.name}: ${change.from} → ${change.to}`
+  if (change.type === 'reordered') return 'Changed the exercise order'
+  return 'Changed the workout template'
+}
+
 /** DOM-only: the workout service is the source of truth for every result. */
-export function createSummaryScreen({ onDone, onEditWorkout }) {
+export function createSummaryScreen({ onDone, onEditWorkout, onUpdateTemplate }) {
   const root = el('div.screen.screen--summary.finish-v2')
   const skipIntro = () => { root.dataset.introSkipped = 'true' }
 
@@ -55,6 +64,62 @@ export function createSummaryScreen({ onDone, onEditWorkout }) {
       ]
       const sessionName = summary.session?.title
         || summary.session?.routineName || 'Workout'
+      const template = summary.templateUpdate
+      let templateDecisionPending = Boolean(template?.changes?.length && onUpdateTemplate)
+      let templateCard = null
+      if (templateDecisionPending) {
+        const status = el('p.finish-v2__template-status', {
+          role: 'status', text: 'Choose whether these changes were just for today or should become the saved template.',
+        })
+        const keep = el('button.button.finish-v2__template-keep', {
+          type: 'button', dataset: { action: 'keep-template' },
+        }, ['Today only'])
+        const update = el('button.button.button--primary.finish-v2__template-update', {
+          type: 'button', dataset: { action: 'update-template' },
+        }, [`Update ${template.dayName}`])
+        keep.onclick = () => {
+          keep.disabled = update.disabled = true
+          templateDecisionPending = false
+          templateCard.dataset.resolved = 'kept'
+          status.textContent = `${template.dayName} was left unchanged. Today’s work is still saved in your history.`
+        }
+        update.onclick = async () => {
+          if (update.disabled) return
+          keep.disabled = update.disabled = true
+          update.textContent = 'Updating…'
+          status.textContent = `Saving these movements to ${template.dayName}…`
+          try {
+            await onUpdateTemplate(template)
+            templateDecisionPending = false
+            templateCard.dataset.resolved = 'updated'
+            update.textContent = 'Template updated'
+            status.textContent = `${template.dayName} was updated for its next workout. Your program week and history were preserved.`
+          } catch (error) {
+            keep.disabled = update.disabled = false
+            update.textContent = `Update ${template.dayName}`
+            status.textContent = error?.message || 'The template could not be updated. Your workout is still saved.'
+            templateCard.dataset.resolved = 'error'
+          }
+        }
+        templateCard = el('section.card.finish-v2__card.finish-v2__template', {
+          dataset: { section: 'template-review', resolved: 'pending' },
+        }, [
+          el('div.finish-v2__card-heading', {}, [
+            el('h2.block__title', { text: `Update ${template.dayName}?` }),
+            el('span', { text: 'TEMPLATE REVIEW' }),
+          ]),
+          el('p.finish-v2__template-copy', {
+            text: 'This workout differed from the saved movement list. Review the changes before making them permanent.',
+          }),
+          el('div.finish-v2__template-changes', {}, template.changes.map((change) =>
+            el('div.finish-v2__template-change', { dataset: { change: change.type } }, [
+              el('span.finish-v2__template-mark', { text: change.type === 'added' ? '+' : change.type === 'removed' ? '−' : '↕' }),
+              el('strong', { text: templateChangeText(change) }),
+            ]))),
+          status,
+          el('div.finish-v2__template-actions', {}, [keep, update]),
+        ])
+      }
       const exerciseRows = el('div.finish-v2__exercise-rows', {
         hidden: true, dataset: { section: 'exercise-details' },
       }, workouts.map((work) => el('div.finish-v2__exercise-row', {}, [
@@ -144,7 +209,8 @@ export function createSummaryScreen({ onDone, onEditWorkout }) {
                   el('span', { text: 'No new personal records this session.' }),
                 ]),
           ]),
-        ]),
+          templateCard,
+        ].filter(Boolean)),
         // Legacy DOM hooks are preserved for the existing browser harnesses.
         el('div.summary-legacy-hooks', { hidden: true, 'aria-hidden': 'true' }, [
           el('span', { dataset: { section: 'xp' } }),
@@ -158,7 +224,13 @@ export function createSummaryScreen({ onDone, onEditWorkout }) {
           }, ['Edit sets']),
           el('button.button.button--pill.finish-v2__done', {
             type: 'button', dataset: { action: 'done', acid: 'primary' },
-            onclick: onDone,
+            onclick: () => {
+              if (!templateDecisionPending) { onDone(); return }
+              const status = templateCard?.querySelector('.finish-v2__template-status')
+              if (status) status.textContent = 'Choose Today only or Update before leaving this workout.'
+              templateCard?.scrollIntoView?.({ behavior:'smooth', block:'center' })
+              templateCard?.querySelector('[data-action="keep-template"]')?.focus()
+            },
           }, ['Back to LFMS']),
         ]),
       ])

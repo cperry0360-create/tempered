@@ -1,3 +1,8 @@
+## 2026-11-30 — Post-workout template review and calibration, 0.66.106 (212)
+
+- A changed full-program workout now shows a Template Review on the completion/PR screen. It lists movements that were added, removed, replaced, or reordered and offers two explicit choices: Today only or Update [day]. Accepting creates a new program revision while preserving the active week, program identity, history, and prior revisions.
+- The first GZCLP exposure may use ascending calibration sets. Instead of treating different loads as an incomplete attempt and falling back to the first set, LFMS chooses the conservative lower-median load among sets that met the tier's base reps, then prescribes one fixed working load. Cory's first A1 therefore resolves to 120 lb front squat, 110 lb incline press, and 90 lb pulldown.
+
 ## 2026-11-30 — Preloaded GZCLP physique plan, 0.66.105 (211)
 
 - Program Library now includes GZCLP · Strength + Visible Muscle automatically on existing and new installations. Its four scheduled days, calibrated opening loads, full T1/T2/T3 progression instructions, and two optional bike/accessory routines require no file import. The current active plan and all workout history remain unchanged until the user taps Activate.

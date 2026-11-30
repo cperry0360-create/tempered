@@ -1532,6 +1532,24 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
       ])
   }
 
+  /** Serializable final movement order for the completion-screen template review. */
+  function templatePlanSnapshot() {
+    return plan.map((entry) => ({
+      exerciseId:entry.exercise.id,
+      name:entry.exercise.name,
+      method:activeMethod(entry),
+      sourceSlotIndex:Number.isInteger(entry.slotIndex) ? entry.slotIndex : null,
+      restSec:entry.restSec,
+      sets:entry.sets.map((set) => ({
+        weight:set.weight ?? null,
+        reps:set.reps ?? null,
+        setType:set.setType ?? 'working',
+        perSide:set.perSide === true,
+        logged:set.logged === true,
+      })),
+    }))
+  }
+
   function discardSheet() {
     return el('div.session-sheet', { dataset: { sessionOverlay: 'true' } }, [
       el('div.session-sheet__card', {}, [
@@ -1572,6 +1590,8 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
     clearBodyOverlays()
     const summary = await workout.finishSession(session, {
       isFirstOfDay,
+      ...(!session.slotMode && session.programId && session.programDayId
+        ? { templatePlan:templatePlanSnapshot() } : {}),
       // When Pause was used, report the intentionally measured active clock
       // rather than inferring a continuous sitting across the interruption.
       ...(timerPauseUsed ? { durationMinutes: Math.max(1, Math.round(elapsedSeconds() / 60)) } : {}),

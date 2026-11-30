@@ -2997,3 +2997,29 @@ Personal opening loads and coaching remain in an untracked import file. The
 public app ships only the validated importer, generic progression engine, tests,
 and offline assets. Importing is additive and activation is still an explicit
 choice, preserving the current plan and every historical log.
+
+## 2026-11-30 — Workout changes require an explicit template decision
+
+Cory expects the Strong-style completion flow: adding, removing, swapping, or
+reordering a movement during a full program workout changes only that workout
+unless he explicitly accepts the change on the completion/PR screen. Compare
+the final live movement list with the saved program day and show an exact review
+with two choices, `Today only` and `Update [day]`. Do not infer consent from
+finishing, leaving the screen, or logging the added work. A single-slot Today
+action must never be mistaken for a replacement of the whole day.
+
+Acceptance keeps the same program id and start date, creates an immutable new
+program revision, points active state at that revision, and converts a seeded
+template into a user-owned local customization so later catalogue upgrades do
+not silently erase it. Existing slot prescriptions remain intact through moves;
+an added movement becomes an accessory whose initial set count, reps, load,
+method, and rest come from the completed workout. Prior sessions retain their
+original revision and all history continues to scope to the same program id.
+
+The first GZCLP exposure is also allowed to be an ascending calibration session.
+When working sets use different loads, select the lower median of the loads that
+met the tier's base reps and prescribe that as one fixed load next time. This is
+deliberately conservative: the heaviest test set is not evidence that the same
+load can already be repeated for every work set. Later exposures retain strict
+fixed-load GZCL rules. For Cory's first A1 log this produces 120 lb for T1 front
+squat, 110 lb for T2 incline press, and 90 lb for T3 pulldown.

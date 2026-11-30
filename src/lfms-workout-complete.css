@@ -77,6 +77,24 @@
 .finish-v2__exercise-row {display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--food-v2-line);padding-top:9px}
 .finish-v2__exercise-row strong {font-size:12px;color:var(--food-v2-text)}
 .finish-v2__exercise-row span {font-size:11px;color:var(--food-v2-muted);text-align:right}
+.finish-v2 .finish-v2__template {grid-column:1/-1;gap:13px}
+.finish-v2__template-copy,.finish-v2__template-status {margin:0;color:var(--food-v2-muted);font-size:12px;line-height:1.5}
+.finish-v2__template-changes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.finish-v2__template-change {
+  min-width:0;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:9px;
+  padding:10px;border:1px solid var(--food-v2-line);border-radius:11px;background:rgba(3,16,32,.38);
+}
+.finish-v2__template-change strong {font-size:12px;line-height:1.35;color:var(--food-v2-text);overflow-wrap:anywhere}
+.finish-v2__template-mark {
+  display:grid;place-items:center;width:30px;height:30px;border-radius:9px;
+  background:rgba(53,157,243,.12);color:var(--food-v2-blue-light);font-size:18px;font-weight:900;
+}
+.finish-v2__template-change[data-change='removed'] .finish-v2__template-mark {background:rgba(240,55,37,.1);color:var(--lfms-launch-red)}
+.finish-v2__template-actions {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.finish-v2__template-actions .button {width:auto;min-height:46px;padding:0 16px}
+.finish-v2__template[data-resolved='updated'] {border-color:rgba(53,157,243,.55)}
+.finish-v2__template[data-resolved='kept'] {opacity:.82}
+.finish-v2__template[data-resolved='error'] .finish-v2__template-status {color:var(--lfms-accent-red-soft)}
 .finish-v2 .finish-v2__actions {
   position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-end;
   gap:8px;
@@ -152,6 +170,9 @@
   .finish-v2 .finish-v2__actions {justify-content:stretch}
   .finish-v2 .finish-v2__actions .finish-v2__done {width:auto;flex:1}
   .finish-v2__brand-wordmark {width:138px}
+  .finish-v2__template-changes {grid-template-columns:minmax(0,1fr)}
+  .finish-v2__template-actions {display:grid;grid-template-columns:1fr 1fr}
+  .finish-v2__template-actions .button {width:100%;padding-inline:10px}
 }
 @media(max-width:380px) {
   .finish-v2__saved {font-size:9px}

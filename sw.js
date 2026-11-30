@@ -12,6 +12,7 @@ const PRECACHE = [
   './src/app/training-pack.js',
   './src/domain/bike-protocol.js',
   './src/domain/gzcl-progression.js',
+  './src/domain/template-update.js',
   './src/brand.css',
   './src/today-next.css',
   './src/train-next.css',

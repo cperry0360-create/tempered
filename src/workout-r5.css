@@ -232,6 +232,18 @@ html[data-layout="duo"] .app__body > .train--preview {
 .screen--session .session-r5__stage-copy { padding-block:13px 15px; }
 .screen--session .session-r5__stage-nav button { font-size:13px; }
 .screen--session .session-r5__log .exercise[data-focused="true"] { scroll-margin-top:110px; }
+.screen--session .exercise__instructions {
+  margin:5px 0 8px;padding:0 10px;border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);
+  border-radius:12px;background:color-mix(in srgb,var(--surface-2) 78%,transparent);
+}
+.screen--session .exercise__instructions summary {
+  min-height:42px;display:flex;align-items:center;cursor:pointer;list-style:none;
+  color:var(--accent);font-size:12px;font-weight:800;
+}
+.screen--session .exercise__instructions summary::-webkit-details-marker { display:none; }
+.screen--session .exercise__instructions summary::after { content:'+';margin-left:auto;font-size:17px; }
+.screen--session .exercise__instructions[open] summary::after { content:'–'; }
+.screen--session .exercise__instructions p { margin:0 0 9px;color:var(--text-2);font-size:12px;line-height:1.5; }
 @media (min-width:740px) {
   html[data-layout="duo"] .screen--session[data-half-fold="false"] .session-r5__log .exercise:not([data-focused="true"]) {
     display:none;

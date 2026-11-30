@@ -58,7 +58,7 @@ export function programWeekIndex(startedOn, date, daysBetween) {
  * @param {{weeks: number}} program
  */
 export function isDeloadWeek(week, program) {
-  return week >= program.weeks
+  return program.loadPolicy !== 'training-pack' && week >= program.weeks
 }
 
 /**
@@ -84,7 +84,12 @@ export function programForWeek(program, week) {
     ...program,
     days: (program?.days ?? []).map((day) => ({
       ...day,
-      exercises: (day.exercises ?? []).map((slot) => slotForWeek(slot, week)),
+      exercises: (day.exercises ?? []).map((slot) => {
+        const resolved = slotForWeek(slot, week)
+        if (program.loadPolicy !== 'training-pack') return resolved
+        return { ...resolved, trainingDayId: day.id,
+          sets: week === 1 && program.rampWeekOne === true ? Math.min(2, resolved.sets) : resolved.sets }
+      }),
     })),
   }
 }

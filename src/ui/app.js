@@ -6,6 +6,7 @@
  * destructive migration. It is intentionally absent from navigation.
  */
 
+import { bikeProtocol, bikePhase } from '../domain/bike-protocol.js'
 import { el, replace } from '../ui/dom.js'
 import { errorState, liveRegion } from './states.js'
 import { clock as formatClock } from './format.js'
@@ -144,16 +145,18 @@ export function createApp({ mount, workout, daily, planner, maintenance, storage
   try {
     const saved = JSON.parse(globalThis.localStorage?.getItem(CARDIO_KEY) ?? 'null')
     if (saved && Number.isFinite(saved.elapsedSec)
-      && saved.elapsedSec >= 0 && saved.elapsedSec <= CARDIO_SECONDS
+      && saved.elapsedSec >= 0 && saved.elapsedSec <= (bikeProtocol(saved.bike)?.seconds ?? CARDIO_SECONDS)
       && typeof saved.startedAt === 'number'
       && typeof saved.paused === 'boolean'
       && saved.createdAt > clock.now() - 86400000) cardio = saved
   } catch { /* No local storage in private mode. Timer still works in memory. */ }
 
+  function cardioDuration() { return bikeProtocol(cardio?.bike)?.seconds ?? CARDIO_SECONDS }
+
   function cardioElapsed() {
     if (!cardio) return 0
     const active = cardio.paused ? 0 : Math.max(0, (clock.now() - cardio.startedAt) / 1000)
-    return Math.min(CARDIO_SECONDS, Math.max(0, cardio.elapsedSec + active))
+    return Math.min(cardioDuration(), Math.max(0, cardio.elapsedSec + active))
   }
 
   function checkpointCardio() {
@@ -171,7 +174,7 @@ export function createApp({ mount, workout, daily, planner, maintenance, storage
   }
 
   function cardioLabel() {
-    const left = Math.max(0, CARDIO_SECONDS - cardioElapsed())
+    const left = Math.max(0, cardioDuration() - cardioElapsed())
     return formatClock(Math.ceil(left))
   }
 
@@ -181,7 +184,7 @@ export function createApp({ mount, workout, daily, planner, maintenance, storage
   }
   function cardioMinutes() {
     // Keep real elapsed minutes, including a short session ended early.
-    return Math.min(10, Math.round(cardioElapsed() / 60 * 100) / 100)
+    return Math.min(cardioDuration() / 60, Math.round(cardioElapsed() / 60 * 100) / 100)
   }
 
   async function leaveCardio() {
@@ -198,8 +201,10 @@ export function createApp({ mount, workout, daily, planner, maintenance, storage
   function renderCardio() {
     if (!cardio) { replace(cardioLayer, []); return }
     const elapsed = cardioElapsed()
-    const complete = elapsed >= CARDIO_SECONDS
+    const complete = elapsed >= cardioDuration()
     const minutes = cardioMinutes()
+    const bike = bikeProtocol(cardio.bike)
+    const phase = bike && bikePhase(bike, elapsed)
     const target = cardio.target
     replace(cardioLayer, [
       el('header.cardio-r5__header', {}, [
@@ -207,14 +212,14 @@ export function createApp({ mount, workout, daily, planner, maintenance, storage
           disabled: cardioSaving, onclick: async () => {
             cardio = null; checkpointCardio(); await leaveCardio()
           } }, ['← Back']),
-        el('span.cardio-r5__header-time', { text: '10 MIN' }),
+        el('span.cardio-r5__header-time', { text: cardioDuration() / 60 + ' MIN' }),
       ]),
       el('div.cardio-r5__workspace', {}, [
         el('section.cardio-r5__stage', {}, [
           el('span.cardio-r5__eyebrow', { text: 'CARDIO SESSION' }),
           el('div.cardio-r5__stage-icon', {}, [icon('steps')]),
-          el('h1', { text: 'Easy cardio. Strong finish.' }),
-          el('p', { text: 'Walk, cycle, or climb at a pace where you can speak comfortably.' }),
+          el('h1', { text: bike?.title ?? 'Easy cardio. Strong finish.' }),
+          el('p', { dataset: { bikeCue:'true' }, text: phase?.cue ?? 'Walk, cycle, or climb at a pace where you can speak comfortably.' }),
           target && el('div.cardio-r5__target', { dataset: { cardioTarget: 'true' } }, [
             el('span', { text: 'PERSONAL ESTIMATED ZONE 2' }),
             el('strong', { text: `${target.lowBpm}–${target.highBpm} bpm` }),
@@ -222,13 +227,13 @@ export function createApp({ mount, workout, daily, planner, maintenance, storage
         ]),
         el('section.cardio-r5__logger', { dataset: { cardioSession: 'true' } }, [
           el('span.cardio-r5__eyebrow', { text: complete ? 'SESSION COMPLETE' : cardio.paused ? 'TIMER PAUSED' : 'IN PROGRESS' }),
-          el('h2', { text: '10-minute Zone 2' }),
+          el('h2', { dataset:{ bikePhase:'true' }, text: phase ? phase.label + ' · ' + formatClock(phase.remaining) : '10-minute Zone 2' }),
           el('div.cardio-r5__countdown', {
             dataset: { cardioCountdown: 'true' }, role: 'timer', 'aria-live': 'off', text: cardioLabel(),
           }),
           el('div.cardio-r5__progress', { role: 'progressbar', 'aria-label': 'Cardio time completed', 'aria-valuemin':'0',
-            'aria-valuemax':'600', 'aria-valuenow':String(Math.floor(elapsed)) }, [
-            el('span', { dataset: { cardioProgress: 'true' }, style: `width:${Math.round(elapsed / CARDIO_SECONDS * 100)}%` }),
+            'aria-valuemax':String(cardioDuration()), 'aria-valuenow':String(Math.floor(elapsed)) }, [
+            el('span', { dataset: { cardioProgress: 'true' }, style: `width:${Math.round(elapsed / cardioDuration() * 100)}%` }),
           ]),
           el('p.cardio-r5__elapsed', { dataset: { cardioElapsed: 'true' },
             text: cardioElapsedCopy(elapsed) }),
@@ -268,11 +273,13 @@ export function createApp({ mount, workout, daily, planner, maintenance, storage
     ])
   }
 
-  async function launchQuickCardio() {
+  async function launchQuickCardio(protocolId = null) {
     cardioReturnTab = active
     if (!cardio) {
-      const target = (await workout.activeProgram())?.program?.cardioTarget ?? null
-      cardio = { createdAt: clock.now(), startedAt: clock.now(), elapsedSec: 0, paused: false, target }
+      const program = (await workout.activeProgram())?.program
+      const bike = bikeProtocol(protocolId) ? protocolId : (program?.loadPolicy === 'training-pack' ? 'steady' : null)
+      const target = bike ? null : program?.cardioTarget ?? null
+      cardio = { bike, createdAt: clock.now(), startedAt: clock.now(), elapsedSec: 0, paused: false, target }
       checkpointCardio()
     }
     renderCardio()
@@ -286,10 +293,18 @@ export function createApp({ mount, workout, daily, planner, maintenance, storage
   const cardioTicker = setInterval(() => {
     if (!cardio || !cardioLayer.isConnected) return
     const elapsed = cardioElapsed()
+    const bike = bikeProtocol(cardio.bike)
+    if (bike) {
+      const phase = bikePhase(bike, elapsed)
+      const label = cardioLayer.querySelector('[data-bike-phase]')
+      const cue = cardioLayer.querySelector('[data-bike-cue]')
+      if (label) label.textContent = phase.label + ' · ' + formatClock(phase.remaining)
+      if (cue) cue.textContent = phase.cue
+    }
     const remaining = cardioLayer.querySelector('[data-cardio-countdown]')
     if (remaining) remaining.textContent = cardioLabel()
     const fill = cardioLayer.querySelector('[data-cardio-progress]')
-    if (fill) fill.style.width = `${Math.round(elapsed / CARDIO_SECONDS * 100)}%`
+    if (fill) fill.style.width = `${Math.round(elapsed / cardioDuration() * 100)}%`
     const progress = cardioLayer.querySelector('[role="progressbar"]')
     progress?.setAttribute('aria-valuenow', String(Math.floor(elapsed)))
     const elapsedCopy = cardioLayer.querySelector('[data-cardio-elapsed]')
@@ -299,7 +314,7 @@ export function createApp({ mount, workout, daily, planner, maintenance, storage
       save.disabled = elapsed < 1
       save.textContent = 'Finish & log'
     }
-    if (elapsed >= CARDIO_SECONDS && !cardio.paused) {
+    if (elapsed >= cardioDuration() && !cardio.paused) {
       pauseCardio()
       renderCardio()
     }
@@ -489,7 +504,7 @@ export function createApp({ mount, workout, daily, planner, maintenance, storage
   function makeSessionScreen() {
     return createSessionScreen({
       workout, clock,
-      onStartCardio: () => launchQuickCardio(),
+      onStartCardio: (protocol) => launchQuickCardio(protocol),
       onMinimize: async () => {
         const open = session
         session = null

@@ -21,6 +21,7 @@
  * foot of the card, a screen away from the number it describes.
  */
 
+import { bikeProtocol } from '../../domain/bike-protocol.js'
 import { el, replace } from '../dom.js'
 import { FOOT_MOBILITY, FOOT_MOBILITY_INTERVALS, FOOT_MOBILITY_REST } from '../../domain/foot-mobility.js'
 import { openPlateCalculator } from '../plate-calculator.js'
@@ -573,6 +574,8 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
           perSide: set.perSide === true,
           substitutedFor: entry.substitutedFor ?? null,
           programDayId: entry.programDayId ?? null,
+          programId: entry.programId ?? null,
+          programRevisionId: entry.programRevisionId ?? null,
           slotIndex: entry.slotIndex ?? null,
           setIndex: index,
         }
@@ -898,7 +901,7 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
     if (stretch) return stretchCard(entry)
     const slot = entry.slot
     const range = slot
-      ? `${slot.sets} × ${slot.repMin}–${slot.repMax}`
+      ? (entry.proposal?.schemeLabel ?? slot.activeSchemeLabel ?? slot.schemeLabel ?? `${slot.sets} × ${slot.repMin}–${slot.repMax}`)
       : `${entry.sets.length} sets`
     const coaching = entry.proposal?.reason || slot?.cue || slot?.setup || ''
     const best = entry.record?.bestWeight
@@ -931,6 +934,11 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
         text: `Best ${lbs(best.weight)} lb × ${best.reps}${best.date ? ` · ${shortDate(best.date).replace(/ \d{4}$/, '')}` : ''}`,
       }),
       coaching && el('p.exercise__proposal', { text: coaching }),
+      slot?.trainingDayId && (slot.cue || entry.proposal?.reason) && el('details.exercise__instructions', {}, [
+        el('summary', { text:'How to run this set' }),
+        entry.proposal?.reason && el('p', { text:entry.proposal.reason }),
+        slot.cue && slot.cue !== entry.proposal?.reason && el('p', { text:slot.cue }),
+      ]),
 
       isOpen(entry, 'rest') && el('div.panel', {}, [
         el('p.panel__note', { text: 'Rest between sets. The timer never blocks the next set.' }),
@@ -1134,11 +1142,11 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
         el('p.session-r5__eyebrow', { text:'CURRENT MOVEMENT' }),
         el('h2', { text:movementName }),
         el('p.session-r5__stage-target', { text:stretch ? `${entry.sets.length} × ${clock(entry.sets[0].seconds)}` : entry.slot
-          ? `${entry.slot.repMin}–${entry.slot.repMax} reps · ${clock(entry.restSec)} rest`
+          ? `${entry.proposal?.schemeLabel ?? entry.slot.activeSchemeLabel ?? entry.slot.schemeLabel ?? `${entry.slot.repMin}–${entry.slot.repMax} reps`} · ${clock(entry.restSec)} rest`
           : `${entry.sets.length} sets · ${clock(entry.restSec)} rest` }),
         el('div.session-r5__stage-cue', {}, [
           el('strong', {text:'FORM FOCUS'}),
-          el('p', {text:entry.slot?.cue || entry.slot?.setup || entry.proposal?.reason || 'Work through the full range of motion. Control every rep.' }),
+          el('p', {text:entry.proposal?.reason || entry.slot?.cue || entry.slot?.setup || 'Work through the full range of motion. Control every rep.' }),
         ]),
         el('div.session-r5__stage-totals', {}, [
           el('div', {}, [el('strong',{text:`${done} / ${entry.sets.length}`}),el('small',{text:stretch ? 'Movement intervals' : 'Movement sets'})]),
@@ -1186,7 +1194,7 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
     const completed = entry.sets.filter(set => set.logged).length
     const next = entry.sets.findIndex(set => !set.logged)
     const target = entry.slot
-      ? `${entry.slot.repMin}–${entry.slot.repMax} reps · ${clock(entry.restSec)} rest`
+      ? `${entry.proposal?.schemeLabel ?? entry.slot.activeSchemeLabel ?? entry.slot.schemeLabel ?? `${entry.slot.repMin}–${entry.slot.repMax} reps`} · ${clock(entry.restSec)} rest`
       : `${entry.sets.length} sets · ${clock(entry.restSec)} rest`
     return el('section.half-fold__stage', { 'aria-label': 'Exercise display' }, [
       el('div.half-fold__visual', {}, [
@@ -1198,7 +1206,7 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
           el('h2.half-fold__title', { text: displayName(entry.exercise, entry.slot) }),
           el('p.half-fold__target', { text: target }),
           session?.deload && el('p.half-fold__deload', { text: 'Deload week. Hold the weight; recovery is half the work.' }),
-          el('p.half-fold__cue', { text: entry.slot?.cue || entry.slot?.setup || entry.proposal?.reason || 'Record the work you actually do.' }),
+          el('p.half-fold__cue', { text: entry.proposal?.reason || entry.slot?.cue || entry.slot?.setup || 'Record the work you actually do.' }),
           el('div.half-fold__progress-copy', {}, [
             el('strong', { text: next < 0 ? 'Movement complete' : `Next: set ${next + 1}` }),
             el('span', { text: `${completed} / ${entry.sets.length} logged` }),
@@ -1461,6 +1469,10 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
         ]),
       ]),
 
+      session?.bike && onStartCardio && el('button.button.button--primary', {
+        type: 'button', dataset: { action:'workout-bike' },
+        onclick: () => onStartCardio(session.bike),
+      }, ['Start ' + bikeProtocol(session.bike).title.toLowerCase() + ' · ' + bikeProtocol(session.bike).seconds / 60 + ' min']),
       ...(halfFold ? [halfFoldStage(selectedEntry), halfFoldControls(selectedEntry)] : [
         plan.length > 0 && el('div.session-r5__progress-wrap', {}, [progressRail()]),
         el('div.session-r5__workspace', {}, [
@@ -1628,12 +1640,14 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
       // One slot, opened from Today. It joins the day's session rather than
       // starting a ceremony of its own.
       if (slotTask) {
-        const opened = await workout.openDaySession()
+        const active = await workout.activeProgram()
+        const context = active?.program.loadPolicy === 'training-pack'
+          ? { programId: active.program.id, programRevisionId: active.state.revisionId } : null
+        const opened = await workout.openDaySession(context)
         session = opened.session
         isFirstOfDay = opened.isFirstOfDay
         session.slotMode = true
         session.title = slotTask.slot?.name ?? 'Exercise'
-        const active = await workout.activeProgram()
         session.weekLabel = active ? `Week ${active.week} of ${active.program.weeks}` : null
         session.deload = active?.deload === true
 
@@ -1647,6 +1661,7 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
             restSec: slotTask.slot.restSec?.[0] ?? 120,
             programDayId: slotTask.dayId,
             slotIndex: slotTask.slotIndex,
+            ...context,
             sets: prepared.proposal.sets.slice(0, remaining)
               .map((set) => ({ ...set, logged: false, logId: null })),
           })
@@ -1659,8 +1674,9 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
 
       if (programDay) {
         const active = await workout.activeProgram()
-        session = await workout.startSession(null)
-        session.programId = active?.program.id ?? null
+        session = await workout.startSession(null, {
+          programId: active?.program.id, programRevisionId: active?.state.revisionId,
+        })
         session.programDayId = programDay.id
         session.title = programDay.name
         session.weekLabel = active ? `Week ${active.week} of ${active.program.weeks}` : null
@@ -1677,12 +1693,14 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
             restSec: slot.restSec?.[0] ?? 120,
             programDayId: programDay.id,
             slotIndex,
-            sets: prepared.proposal.sets.map((set) => ({ ...set, logged: false, logId: null })),
+            sets: prepared.proposal.sets.slice(0,slot.sets ?? prepared.proposal.sets.length)
+              .map((set) => ({ ...set, logged: false, logId: null })),
           })
         }
       } else {
         session = await workout.startSession(routine?.id ?? null)
         session.title = routine?.name ?? 'Single exercise'
+        if (bikeProtocol(routine?.bike)) session.bike = routine.bike
         const wanted = routine ? routine.exercises : [{ id: exerciseId, sets: 3, reps: null, weight: null }]
         for (const entry of wanted) {
           const prepared = await workout.prepareExercise(entry.id, {
@@ -1696,8 +1714,14 @@ export function createSessionScreen({ workout, clock: timeSource, onFinish, onMi
             ...(entry.repMax ? { slot: {
               sets: entry.sets, repMin: entry.repMin, repMax: entry.repMax,
               ...(entry.name ? { name: entry.name } : {}),
+              ...(entry.cue ? { cue: entry.cue } : {}),
+              ...(entry.schemeLabel ? { schemeLabel:entry.schemeLabel } : {}),
             } } : {}),
-            sets: prepared.proposal.sets.map((set) => ({ ...set, logged: false, logId: null })),
+            ...(session.bike ? {proposal:{...prepared.proposal, reason:entry.cue}} : {}),
+            sets: prepared.proposal.sets.map((set) => ({
+              ...set, ...(session.bike ? {weight:entry.weight ?? null, reps:entry.repMin, perSide:entry.perSide === true} : {}),
+              logged:false, logId:null,
+            })),
           })
         }
       }

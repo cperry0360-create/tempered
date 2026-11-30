@@ -27,6 +27,10 @@ const summaries = []
 let totalChecks = 0
 let totalFailed = 0
 let failedHarnesses = 0
+const chromeIndex = process.argv.indexOf('--chrome')
+const chromeArgs = chromeIndex !== -1 && process.argv[chromeIndex + 1]
+  ? ['--chrome', process.argv[chromeIndex + 1]]
+  : []
 
 function execute(command, args) {
   return spawnSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
@@ -62,6 +66,7 @@ function run(label, command, args) {
 for (const page of pages) {
   run(page, process.execPath, [
     'tools/verify-logging-speed.js',
+    ...chromeArgs,
     '--page', `test/browser/${page}`,
     '--window', '390,844',
   ])
@@ -74,23 +79,26 @@ for (const page of pages) {
 // movement's sets and rest controls must fit without whole-page scrolling.
 run('duo-session-cockpit.html @ 1120x650', process.execPath, [
   'tools/verify-logging-speed.js',
+  ...chromeArgs,
   '--page', 'test/browser/duo-session-cockpit.html',
   '--window', '1120,650',
 ])
 
 run('lfms-session-glass-progress.html @ 890x626', process.execPath, [
   'tools/verify-logging-speed.js',
+  ...chromeArgs,
   '--page', 'test/browser/lfms-session-glass-progress.html',
   '--window', '890,626',
 ])
 
 run('mobile-ui-smoke.html @ 430x932', process.execPath, [
   'tools/verify-logging-speed.js',
+  ...chromeArgs,
   '--page', 'test/browser/mobile-ui-smoke.html',
   '--window', '430,932',
 ])
 
-run('persistence.html', process.execPath, ['tools/verify-persistence.js'])
+run('persistence.html', process.execPath, ['tools/verify-persistence.js', ...chromeArgs])
 
 console.log('\n===== BROWSER HARNESS SUMMARY =====')
 for (const item of summaries) {

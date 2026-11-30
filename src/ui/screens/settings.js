@@ -3,6 +3,7 @@
 import { el, replace } from '../dom.js'
 import { icon } from '../icons.js'
 import { VERSION, BUILD_DATE } from '../../version.js'
+import { importTrainingPack } from '../../app/training-pack.js'
 import { RESET_PHRASE } from '../../app/maintenance.js'
 import { DEFAULT_STEP_TARGET } from '../../app/daily.js'
 import { shortDate } from '../format.js'
@@ -135,6 +136,23 @@ export function createSettingsScreen({ storage, daily, workout, maintenance, clo
       workout && el('section.card', { dataset: { section: 'program-library' } }, [
         el('h2.block__title', { text: 'Program library' }),
         el('p.block__hint', { text: 'Switch programs without deleting anything. Activating a different program starts it at Week 1; all completed workouts stay saved.' }),
+        el('button.button', {
+          type: 'button', onclick: () => root.querySelector('[data-action="import-training-plan"]')?.click(),
+        }, ['Import training plan']),
+        el('input', {
+          type: 'file', accept: '.json,application/json', hidden: true, dataset: { action: 'import-training-plan' },
+          onchange: async (event) => {
+            const file = event.target.files?.[0]
+            if (!file) return
+            try {
+              if (file.size > 250000) throw new Error('Choose a training plan file under 250 KB.')
+              const program = await importTrainingPack(storage, JSON.parse(await readFileAsText(file)))
+              libraryMessage = program.name + ' is in your library. Choose Activate when ready.'
+            } catch (error) { libraryMessage = error?.message ?? 'Could not import this training plan.' }
+            await load()
+            root.querySelector('[data-section="program-library"]')?.scrollIntoView({ block:'start' })
+          },
+        }),
         ...savedPrograms.slice().sort((a,b) => a.name.localeCompare(b.name)).map((program) =>
           el('div.setting', { dataset: { libraryProgram: program.id } }, [
             el('span.setting__label', {}, [

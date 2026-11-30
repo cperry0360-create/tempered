@@ -52,12 +52,15 @@ try {
   check('oversize mountain is a genuine full-screen arrival, not tiny drop',
     giant.width>stage.width*1.1,
     JSON.stringify({markWidth:giant.width,stageWidth:stage.width}))
-  await wait(620)
+  // Inspect the filled starting keyframe before either staggered word animation
+  // begins. Sampling both after the second animation starts made this assertion
+  // depend on browser scheduling rather than the actual off-screen origin.
   const wordStage=launch.querySelector('.lfms-launch__wordmark-stage').getBoundingClientRect()
   const less=words[0].getBoundingClientRect(),strong=words[1].getBoundingClientRect()
   check('both word halves travel from far outside their finished bounds',
-    less.left<wordStage.left-30&&strong.left>wordStage.right+30,
-    JSON.stringify({left:less.left,right:strong.left,stageLeft:wordStage.left,stageRight:wordStage.right}))
+    less.right<wordStage.left-30&&strong.left>wordStage.right+30,
+    JSON.stringify({leftRight:less.right,right:strong.left,stageLeft:wordStage.left,stageRight:wordStage.right}))
+  await wait(620)
   await wait(1390)
   check('red impact crosses behind intact lettering',
     Number(getComputedStyle(impact).opacity)>.12

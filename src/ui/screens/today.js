@@ -1427,7 +1427,7 @@ export function createTodayScreen({
             type: 'button', dataset: { action: 'quick-cardio' },
             onclick: onStartCardio,
           }, [
-            el('strong', { text: 'Start 10-min cardio' }),
+            el('strong', { text: weekProgram?.program?.loadPolicy === 'training-pack' ? 'Start 14-min steady bike' : 'Start 10-min cardio' }),
             el('span', { text: todayProgram?.program?.cardioTarget
               ? `Zone 2 · ${todayProgram.program.cardioTarget.lowBpm}–${todayProgram.program.cardioTarget.highBpm} bpm`
               : 'Quick timer · logs real minutes' }),

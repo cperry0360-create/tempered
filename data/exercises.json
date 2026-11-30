@@ -1137,6 +1137,19 @@
       }
     },
     {
+      "id": "slider_leg_curl",
+      "name": "Sliding Leg Curl",
+      "variant": "Bodyweight",
+      "group": "legs",
+      "class": "isolation",
+      "pattern": "Knee Flexion",
+      "unit": "bodyweight",
+      "progression": "reps",
+      "activation": {
+        "hamstrings": 1
+      }
+    },
+    {
       "id": "leg_press_machine",
       "name": "Leg Press Machine",
       "variant": "Machine",

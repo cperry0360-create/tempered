@@ -154,6 +154,8 @@ function progressText(row) {
   if (row.done) return `${base} · complete`
   if (row.kind === 'rollover') return `Rolled from ${row.programDay?.name ?? row.programDay?.id ?? 'earlier'} · ${base}`
   if (row.started) return `${base} · in progress`
+  const scheme = row.task.slot?.activeSchemeLabel ?? row.task.slot?.schemeLabel
+  if (scheme) return `${base} · ${scheme}`
   const min = row.task.slot?.repMin
   const max = row.task.slot?.repMax
   return Number.isFinite(min) && Number.isFinite(max) ? `${base} · ${min}–${max} reps` : base

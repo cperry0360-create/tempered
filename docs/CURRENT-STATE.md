@@ -1,3 +1,7 @@
+## 2026-11-29 — Private training plans, 0.66.104 (210)
+
+- Settings → Program library imports a training plan with starting loads and optional accessory/bike sessions. Switching to it is a separate action. Program workouts use their recorded equipment, rep range and prior sets to prescribe the next session. The bike timer cues work and recovery phases and saves actual minutes.
+
 ## 2026-11-24 — Vacation Full Body B, 0.66.103 (209)
 
 - The Grand vacation program now uses a complete 45–60 minute Tuesday session built around upper chest, upper back/lats, side and rear delts, arms, and lower-body maintenance. It includes two easy face-pull opening sets followed by 23 main sets.
@@ -640,6 +644,15 @@ the exercise's original method. Once any set for the movement is checked, its me
 until those sets are undone. Choosing Cable uses the configured machine's PEG selector by
 default, with one or two stacks according to the movement. An explicit per-exercise setting
 can opt back into generic pounds.
+
+Settings → Program library can add a private LFMS training-plan JSON without replacing the
+active plan, routines, or history; activation is a separate choice. Imported plans may use
+ordinary double progression or explicit GZCLP tiers. GZCLP T1, T2, and T3 prescriptions are
+derived from that plan's logged exposures, including their documented rep-scheme changes and
+set counts, and the current scheme plus next action appear in Today, Train, and the active
+session. Optional accessory-and-bike sessions remain outside the weekly prescription and launch
+their steady or interval timer from inside the workout. Private loads and coaching are never
+committed to the public application source.
 
 Program records now carry ownership/lifecycle metadata and point at an immutable prescription
 revision. Newly completed scheduled slots store the program id, revision id, and exact

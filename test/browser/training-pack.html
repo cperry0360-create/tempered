@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private training plan acceptance</title>
+<link rel="stylesheet" href="../../src/tokens.css">
+<link rel="stylesheet" href="../../src/style.css">
+<link rel="stylesheet" href="../../src/setup.css">
+<link rel="stylesheet" href="../../src/program-builder.css">
+<link rel="stylesheet" href="../../src/cadence.css">
+<link rel="stylesheet" href="../../src/polish.css">
+<link rel="stylesheet" href="../../src/nutrition-today.css">
+<link rel="stylesheet" href="../../src/uplift.css">
+<link rel="stylesheet" href="../../src/progress.css">
+<link rel="stylesheet" href="../../src/mobile-fixes.css">
+<link rel="stylesheet" href="../../src/ux-fixes.css">
+<link rel="stylesheet" href="../../src/fuel.css">
+<link rel="stylesheet" href="../../src/pivot.css">
+<link rel="stylesheet" href="../../src/calm.css">
+<link rel="stylesheet" href="../../src/duo.css">
+<link rel="stylesheet" href="../../src/refined-ui.css">
+<link rel="stylesheet" href="../../src/food-v2.css">
+<link rel="stylesheet" href="../../src/food-v3.css">
+<link rel="stylesheet" href="../../src/food-next.css">
+<link rel="stylesheet" href="../../src/workout-r5.css">
+<link rel="stylesheet" href="../../src/brand.css">
+<link rel="stylesheet" href="../../src/today-next.css">
+<link rel="stylesheet" href="../../src/train-next.css">
+<link rel="stylesheet" href="../../src/progress-next.css">
+<link rel="stylesheet" href="../../src/lfms-finish.css">
+<link rel="stylesheet" href="../../src/lfms-subscreen.css">
+<link rel="stylesheet" href="../../src/food-neon.css">
+<link rel="stylesheet" href="../../src/weekly-recap-next.css">
+<link rel="stylesheet" href="../../src/food-log-polish.css">
+<link rel="stylesheet" href="../../src/lfms-feedback-polish.css">
+<link rel="stylesheet" href="../../src/lfms-workout-complete.css">
+<link rel="stylesheet" href="../../src/lfms-session-duo.css">
+<div id="app" class="app"></div>
+<script type="module">
+import { bootstrapHarness } from './harness.js'
+import { createMemoryStorage } from '../../src/adapters/storage/memory-storage.js'
+import { fixedClock } from '../../src/adapters/clock/clock.js'
+
+const checks = []
+const check = (name, ok, detail = '') => checks.push({ name, ok: Boolean(ok), detail })
+const q = (selector) => document.querySelector(selector)
+async function waitFor(predicate) {
+  for (let i = 0; i < 100; i++) {
+    if (await predicate()) return
+    await new Promise(resolve => setTimeout(resolve, 25))
+  }
+  throw Error('Expected training plan state did not appear')
+}
+
+const move = {
+  exerciseId: 'lat_pulldown', name: 'Pulldown benchmark', sets: 3,
+  repMin: 8, repMax: 12, weight: 45, loadStep: 5, restSec: [90, 120],
+  method: 'Cable', benchmark: true,
+  baseline: { weight: 45, reps: 10 },
+  cue: 'Keep the setup repeatable.',
+}
+const pack = {
+  kind: 'lfms-training-plan', version: 1,
+  program: {
+    id: 'local-plan-browser-check', name: 'Browser Check', weeks: 6,
+    rampWeekOne: true,
+    note: 'A private plan used for acceptance testing.',
+    days: [
+      { weekday: 'Monday', name: 'A · Full Body', focus: 'Repeatable work', exercises: [move,
+        { exerciseId:'front_squat', name:'T1 front squat', sets:5, repMin:3, repMax:5,
+          weight:100, loadStep:5, restSec:[180,240], method:'Barbell', tier:'t1', plusCap:5,
+          schemeLabel:'T1 · 5×3, final set 3–5', cue:'Use the rack safeties.' }] },
+      { weekday: 'Wednesday', name: 'B · Full Body', focus: 'Repeatable work',
+        exercises: [{ ...move, exerciseId: 'rdl', name: 'Romanian deadlift', method: 'Barbell', weight: 95,
+          baseline: { weight: 95, reps: 8 } }] },
+      { weekday: 'Friday', name: 'C · Full Body', focus: 'Repeatable work',
+        exercises: [{ ...move, exerciseId: 'seated_row_close', name: 'Cable row', benchmark: false,
+          baseline: undefined }] },
+    ],
+  },
+  extras: [{
+    id: 'accessories', name: 'Accessories + Bike', bike: 'steady',
+    note: 'A short optional session.',
+    exercises: [{ ...move, exerciseId: 'face_pull', name: 'Easy face pull', benchmark: false,
+      baseline: undefined, sets: 2, weight: 20 }],
+  }],
+}
+
+try {
+  const storage = createMemoryStorage()
+  const { app, workout } = await bootstrapHarness({
+    storage, clock: fixedClock(new Date(2026, 10, 30, 9)), mount: q('#app'),
+  })
+  const previous = (await workout.activeProgram()).program.id
+  await app.show('settings')
+  const input = q('[data-action="import-training-plan"]')
+  const transfer = new DataTransfer()
+  transfer.items.add(new File([JSON.stringify(pack)], 'browser-check.json', { type: 'application/json' }))
+  Object.defineProperty(input, 'files', { configurable: true, value: transfer.files })
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+  await waitFor(() => q('[data-library-program="local-plan-browser-check"]'))
+  check('Import adds the plan without switching away from the current plan',
+    (await workout.activeProgram()).program.id === previous)
+  check('Import explains that activation is a separate step',
+    q('[data-section="program-library"]').textContent.includes('Choose Activate when ready'))
+
+  q('[data-library-program="local-plan-browser-check"] button').click()
+  await waitFor(async () => (await workout.activeProgram()).program.id === 'local-plan-browser-check')
+  await app.show('train')
+  check('Active plan exposes the three full-body days and the steady-bike shortcut',
+    q('[data-active-program]').textContent.includes('3 days') &&
+      q('[data-action="quick-cardio"]').textContent.includes('14-min steady bike'))
+  check('Imported optional routine appears outside the weekly target',
+    Boolean(q('[data-routine="local-plan-browser-check--accessories"]')))
+
+  q('[data-routine="local-plan-browser-check--accessories"]').click()
+  check('Optional routine previews the bike timer',
+    q('.train-r4__routine-detail').textContent.includes('Steady bike · 14 min'))
+  q('.train-r4__routine-detail button').click()
+  await waitFor(() => q('[data-action="workout-bike"]'))
+  check('Bike launches from inside the accessory workout',
+    q('[data-action="workout-bike"]').textContent.includes('14 min'))
+  q('[data-action="workout-bike"]').click()
+  await waitFor(() => q('[data-bike-phase]'))
+  check('Bike timer begins with a warm-up cue',
+    q('[data-bike-phase]').textContent.includes('Warm up') &&
+      q('[data-bike-cue]').textContent.includes('breathing'))
+  q('[data-action="cancel-cardio"]').click()
+
+  await app.show('train')
+  q('[data-preview-day="monday"]').click()
+  q('[data-start-preview="monday"]').click()
+  await waitFor(() => q('.screen--session [data-exercise="lat_pulldown"]'))
+  const weights = [...document.querySelectorAll('[data-exercise="lat_pulldown"] [data-field="weight"]')]
+    .map(input => input.value)
+  check('Week 1 opens the prescribed load with two ramp-in working sets',
+    weights.length === 2 && weights.every(value => value === '45'), weights.join(','))
+  const t1 = q('[data-exercise="front_squat"]')
+  check('GZCLP opens all five T1 sets and explains the plus set',
+    t1.querySelectorAll('[data-field="weight"]').length === 5 &&
+      t1.textContent.includes('T1 · 5×3, final set 3–5'))
+  check('Full tier and movement instructions remain available without crowding the card',
+    t1.querySelector('.exercise__instructions').textContent.includes('opening floor') &&
+      t1.querySelector('.exercise__instructions').textContent.includes('rack safeties'))
+  check('The session keeps the benchmark setup cue visible',
+    q('[data-exercise="lat_pulldown"]').textContent.includes('Keep the setup repeatable'))
+  q('[data-movement="2"]').click()
+  check('The focused T1 movement teaches the current load and stopping rule',
+    q('.session-r5__stage-cue').textContent.includes('opening floor') &&
+      q('.session-r5__stage-cue').textContent.includes('1–2 reps in reserve'))
+  t1.querySelector('.exercise__instructions summary').click()
+  check('The complete set instructions expand in place',
+    t1.querySelector('.exercise__instructions').open === true)
+} catch (error) {
+  check('Private training plan journey completes', false, error.stack)
+}
+
+await fetch('/__report', {
+  method: 'POST', headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ label: 'training-pack', passed: checks.every(item => item.ok), checks }),
+})
+</script>

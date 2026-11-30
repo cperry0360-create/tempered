@@ -1,3 +1,7 @@
+## 2026-11-29 — Private training plans
+
+- Keep personal starting loads and test results on the device. Import a validated, additive file with a stable plan ID and keep prior history and active-plan choice. For these plans only, use same-program working sets, rep caps and repeatable first-set benchmarks. An optional ride records elapsed time through the existing cardio activity.
+
 ## 2026-11-14 — Fuel meal assignment
 
 - Store a selected meal category on the nutrition entry and use local time to group older entries and new entries left on Automatic. A move changes only the meal category, keeping diary review, timestamps, photos, and nutrient totals intact.
@@ -2961,3 +2965,31 @@ Cory followed the cut prescriptions and questioned penalties for lower volume an
 Cory reported that the vacation prescriptions felt like random fragments rather than a useful 45–60 minute training session. Replace The Grand program's four-movement Tuesday placeholder with the agreed upper-body-biased full-body workout: face pulls, incline machine press, chest-supported row, neutral-grip pulldown, leg press, leg curl, lateral raise, reverse pec deck, preacher curl, and triceps extension. The face pulls are two easy preparatory sets; the remaining 23 sets preserve the physique priorities of upper chest, lats/upper back, side delts, and arms while keeping legs at maintenance volume.
 
 Ship the identical prescription as `grand-full-body-b` in Extra Routines so it can be started even when another program is active. Bump the seeded vacation program to schema 2 so existing installations receive the new Tuesday prescription while retaining the program start date, completed sessions, logs, and carried starting weights. Preserve the incline press's canonical movement identity and prescribe its Machine method instead of creating a duplicate exercise. Standalone routines therefore pass their saved method into session preparation and prefer their explicit display name in the preview.
+
+## 2026-11-30 — Private GZCLP plans use their actual tier progressions
+
+Cory selected a modified four-workout GZCLP block and asked LFMS to preload his
+loads and teach the set rules rather than present another generic exercise list.
+Training-plan imports therefore accept explicit T1, T2, T3, and accessory tiers.
+T1 begins at 5×3+, advances load after completing base volume, and retains the
+same load while moving to 6×2+ and 10×1+ after misses. After a 10×1 miss, LFMS
+asks for the original protocol's clean 5RM reset and restarts at 85%. T2 follows
+3×10 → 3×8 → 3×6 and then starts a new 3×10 cycle at the plan's bounded reset
+increment. T3 stays at 3×15+ until its final set reaches 25 after two sets of 15.
+Partial exposures repeat rather than manufacture a progression failure, and
+split sets from the same date are one exposure.
+
+The original GZCLP plus set stops 1–2 reps before failure and permits up to ten
+reps. Cory trains alone and specifically does not want ambiguous near-failure
+pressing, so his private plan deliberately caps T1 plus sets at five clean reps;
+rack safeties and no-grinder cues remain visible in the session. This safety cap
+does not change the documented base-volume progression. Tier phases can change
+the prescribed set count, so the active program resolves the phase before Today,
+Train, adherence, and the session logger render it. Generic private plans retain
+double progression; their optional two-set first-week ramp now requires the
+explicit `rampWeekOne` flag rather than silently reducing every imported plan.
+
+Personal opening loads and coaching remain in an untracked import file. The
+public app ships only the validated importer, generic progression engine, tests,
+and offline assets. Importing is additive and activation is still an explicit
+choice, preserving the current plan and every historical log.

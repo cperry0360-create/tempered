@@ -22,6 +22,7 @@ import { customExercise } from '../domain/custom-exercise.js'
 import { methodForExercise, methodForSet, methodsForExercise, setUsesMethod } from '../domain/exercise-method.js'
 import { estimateOneRepMax } from '../domain/e1rm.js'
 import { slotPrescription } from '../domain/program-schema.js'
+import { trainingPackHistory, trainingPackPrescription } from './training-pack.js'
 import { normalizeAwayPeriods, trainingRhythm as deriveTrainingRhythm } from './training-rhythm.js'
 
 /** Monday-start week key, so "sessions this week" matches how people plan. */
@@ -222,7 +223,19 @@ export function createWorkoutService({ storage, clock, balance }) {
     const storedProgram = await storage.get('programs', state.programId)
     if (!storedProgram) return null
     const week = Math.min(programWeekIndex(state.startedOn, clock.today(), daysBetween) + 1, storedProgram.weeks)
-    const program = programForWeek(storedProgram, week)
+    let program = programForWeek(storedProgram, week)
+    if (program.loadPolicy === 'training-pack') {
+      const days = await Promise.all(program.days.map(async day => {
+        const exercises = await Promise.all(day.exercises.map(async slot => {
+          const history = await trainingPackHistory(storage, clock, program, slot)
+          const proposal = trainingPackPrescription(slot, week, program.weeks, history)
+          return { ...slot, sets:proposal.sets.length,
+            ...(proposal.schemeLabel ? { activeSchemeLabel:proposal.schemeLabel } : {}) }
+        }))
+        return { ...day, exercises }
+      }))
+      program = { ...program, days }
+    }
     return { program, state, week, deload: isDeloadWeek(week, program) }
   }
 
@@ -261,7 +274,13 @@ export function createWorkoutService({ storage, clock, balance }) {
     const scoped = methodsForExercise(exercise).length > 1 ? method : null
     const last = await lastPerformance(slot.exerciseId, scoped)
     const record = scoped ? await methodRecord(slot.exerciseId, method) : (await recordMap()).get(slot.exerciseId) ?? null
-    const proposal = prescribeFromProgram({ slot, week, program, last, exercise }, balance)
+    let proposal
+    if (program.loadPolicy === 'training-pack' && (!selectedMethod || selectedMethod === slot.method)) {
+      const history = await trainingPackHistory(storage, clock, program, {...slot, method})
+      proposal = trainingPackPrescription(slot, week, program.weeks, history)
+    } else {
+      proposal = prescribeFromProgram({ slot, week, program, last, exercise }, balance)
+    }
     return { exercise, method, last, record, proposal, slot }
   }
 

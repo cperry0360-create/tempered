@@ -2,6 +2,7 @@
  * TRAIN — the active program, next useful session, sessions, routines, and rhythm.
  */
 
+import { bikeProtocol } from '../../domain/bike-protocol.js'
 import { el, replace } from '../dom.js'
 import { plateCalculatorButton } from '../plate-calculator.js'
 import { customExerciseForm } from '../custom-exercise-form.js'
@@ -53,6 +54,10 @@ export function createTrainScreen({ workout, storage, clock, onStart, onStartCar
     const movements = day?.exercises ?? []
     const sets = movements.reduce((sum, exercise) => sum + (Number(exercise.sets) || 0), 0)
     return Math.max(15, Math.round(((sets * 2.3) + (movements.length * 1.5)) / 5) * 5)
+  }
+
+  function slotScheme(slot) {
+    return slot.activeSchemeLabel ?? slot.schemeLabel ?? `${slot.sets} sets × ${slot.repMin}–${slot.repMax} reps`
   }
 
   function shortDate(date) {
@@ -189,7 +194,7 @@ export function createTrainScreen({ workout, storage, clock, onStart, onStartCar
         type: 'button', dataset: { action: 'quick-cardio' },
         onclick: onStartCardio,
       }, [
-        el('strong', { text: '10-min cardio' }),
+        el('strong', { text: program.loadPolicy === 'training-pack' ? '14-min steady bike' : '10-min cardio' }),
         el('small', { text: program.cardioTarget
           ? `Start timer · ${program.cardioTarget.lowBpm}–${program.cardioTarget.highBpm} bpm`
           : 'Start a short cardio timer' }),
@@ -220,7 +225,7 @@ export function createTrainScreen({ workout, storage, clock, onStart, onStartCar
           ...program.days.map((day) => el('div.train-r4__day-preview', {}, [
             el('strong', { text: day.name }),
             ...day.exercises.map((slot) => el('p', {
-              text: `${slot.name ?? exercises.find((ex) => ex.id === slot.exerciseId)?.name ?? slot.exerciseId} · ${slot.sets} × ${slot.repMin}–${slot.repMax}`,
+              text: `${slot.name ?? exercises.find((ex) => ex.id === slot.exerciseId)?.name ?? slot.exerciseId} · ${slotScheme(slot)}`,
             })),
             day.finisher && el('p', { dataset: { cardioFinisher: 'true' }, text: day.finisher }),
             day.finisher && program.cardioTarget && el('p.train-r4__cardio-zone', {
@@ -286,7 +291,7 @@ export function createTrainScreen({ workout, storage, clock, onStart, onStartCar
           el('span.train-r4__preview-index', { text: String(index + 1).padStart(2, '0') }),
           el('div', {}, [
             el('strong', { text: slot.name ?? exercises.find((ex) => ex.id === slot.exerciseId)?.name ?? slot.exerciseId }),
-            el('small', { text: `${slot.sets} sets × ${slot.repMin}–${slot.repMax} reps${slot.optional ? ' · If available' : ''}` }),
+            el('small', { text: `${slotScheme(slot)}${slot.optional ? ' · If available' : ''}` }),
           ]),
         ]))),
       day.finisher && el('p', { dataset: { cardioFinisher: 'true' }, text: day.finisher }),
@@ -404,12 +409,13 @@ export function createTrainScreen({ workout, storage, clock, onStart, onStartCar
     const names = (routine?.exercises ?? []).map((item) => {
       const exercise = exercises.find((candidate) => candidate.id === item.id)
       const name = item.name ?? exercise?.name ?? item.id
-      return item.repMax ? `${name} · ${item.sets} × ${item.repMin}–${item.repMax}` : name
+      return item.repMax ? `${name} · ${item.schemeLabel ?? `${item.sets} × ${item.repMin}–${item.repMax}`}` : name
     })
     replace(root, [
       el('header.train-r4__subheader', {}, [backButton(), el('h1.screen__title', { text: routine?.name ?? 'Routine' }), plateCalculatorButton()]),
       el('section.train-r4__card.train-r4__routine-detail', {}, [
         routine?.note && el('p', { text: routine.note }),
+        bikeProtocol(routine?.bike) && el('p', { text: bikeProtocol(routine.bike).title + ' · ' + bikeProtocol(routine.bike).seconds / 60 + ' min. Launch the timer inside the workout.' }),
         el('div.train-r4__routine-exercises', {}, names.map((name) => el('p', { text: name }))),
         el('button.train-r4__secondary', {
           type: 'button', onclick: () => onStart({ routine }),
